@@ -25,6 +25,10 @@ namespace ChangeBackgroundV2
 
         public List<string> SaveTest = new List<string>();
 
+        public ImageList pictures = new ImageList();
+
+        public List<string> Images = [];
+
         [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
 
         public static extern int SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni);
@@ -85,7 +89,15 @@ namespace ChangeBackgroundV2
             {
                 SystemParametersInfo(SPI_SETDESKWALLPAPER, 0, Imagepath, SPIF_UPDATEINFILE | SPIF_SENDCHANGE);
                 textBox1.Text = string.Empty;
-                SaveTest.Add(Imagepath);
+
+                Image newBackground = Image.FromFile(Imagepath);
+
+                if(!Images.Contains(Imagepath) && !SaveTest.Contains(Imagepath))
+                {
+                    AddImage(Imagepath);
+                    SaveTest.Add(Imagepath);
+                }           
+
                 Imagepath = string.Empty;
                 notcoppytpath = false;
             }
@@ -111,37 +123,48 @@ namespace ChangeBackgroundV2
 
         private void SaveImagePath()
         {
-            List<string> images = new List<string>();
 
             foreach (var image in SaveTest)
             {
                 if (image != null)
                 {
-                    images.Add(image.ToString());
+                    Images.Add(image.ToString());
+                    Images = Images.Distinct().ToList();
                 }
             }
 
             var options = new JsonSerializerOptions { WriteIndented = true };
-            File.WriteAllText("images.json", JsonSerializer.Serialize(images, options));
+            File.WriteAllText("images.json", JsonSerializer.Serialize(Images, options));
+        }
+
+        private void AddImage(string path)
+        {
+            pictures.Images.Add(Image.FromFile(path));
+
+            int index = pictures.Images.Count -1;
+
+            var item = new ListViewItem(Path.GetFileName(path), index);
+            item.Tag = path;
+            listView1.Items.Add(item);
         }
 
         private void LoadImagePaths()
         {
             if (File.Exists("images.json"))
             {
-                List<string> images = JsonSerializer.Deserialize<List<string>>(File.ReadAllText("images.json"));
+                Images = JsonSerializer.Deserialize<List<string>>(File.ReadAllText("images.json"));
 
-                images = images.Distinct().ToList();
+                Images = Images.Distinct().ToList();
 
                 listBox1.Items.Clear();
                 listView1.Items.Clear();
 
-                ImageList pictures = new ImageList();
+
                 pictures.ImageSize = new Size(150, 100);
                 pictures.ColorDepth = ColorDepth.Depth32Bit;
 
 
-                foreach (string path in images)
+                foreach (string path in Images)
                 {
                     pictures.Images.Add(Image.FromFile(path));
                     listBox1.Items.Add(path);
@@ -169,7 +192,6 @@ namespace ChangeBackgroundV2
         private void Form1_FormClosing(object sender, FormClosedEventArgs e)
         {
             SaveImagePath();
-            MessageBox.Show("Saving image Paths");
         }
 
         private void listBox1_coppy(object sender, MouseEventArgs e)
