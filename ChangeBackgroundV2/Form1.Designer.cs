@@ -35,6 +35,8 @@
             label2 = new Label();
             button2 = new Button();
             label3 = new Label();
+            listBox1 = new ListBox();
+            listView1 = new ListView();
             SuspendLayout();
             // 
             // button1
@@ -101,12 +103,34 @@
             label3.TabIndex = 5;
             label3.Text = "Press Enter to konfirme";
             // 
+            // listBox1
+            // 
+            listBox1.FormattingEnabled = true;
+            listBox1.ItemHeight = 17;
+            listBox1.Location = new Point(12, 206);
+            listBox1.Name = "listBox1";
+            listBox1.Size = new Size(248, 276);
+            listBox1.TabIndex = 6;
+            listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged;
+            listBox1.MouseDoubleClick += listBox1_coppy;
+            // 
+            // listView1
+            // 
+            listView1.Location = new Point(495, 206);
+            listView1.Name = "listView1";
+            listView1.Size = new Size(293, 276);
+            listView1.TabIndex = 7;
+            listView1.UseCompatibleStateImageBehavior = false;
+            listView1.MouseClick += listView1_MouseClick;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ActiveCaptionText;
             ClientSize = new Size(800, 510);
+            Controls.Add(listView1);
+            Controls.Add(listBox1);
             Controls.Add(label3);
             Controls.Add(button2);
             Controls.Add(label2);
@@ -117,6 +141,7 @@
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "Form1";
             Text = "Change Background";
+            FormClosed += Form1_FormClosing;
             Load += Form1_Load;
             ResumeLayout(false);
             PerformLayout();
@@ -130,5 +155,7 @@
         private Label label2;
         private Button button2;
         private Label label3;
+        private ListBox listBox1;
+        private ListView listView1;
     }
 }
